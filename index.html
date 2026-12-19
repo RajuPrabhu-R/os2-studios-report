@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OS2 Studio — Project Status Report | Raju Prabhu R</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script>
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('js-anim');
+        }
+    </script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        os2: {
+                            ground: '#FAF9F5',
+                            dark: '#0D0D0D',
+                            gold: '#FBBF24',
+                            amber: '#B45309',
+                            orange: '#F97316',
+                            orangeDark: '#EA580C',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        body: ['DM Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-expo-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+            --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+            --ease-quint: cubic-bezier(0.23, 1, 0.32, 1);
+            --os2-gold: #FBBF24;
+            --os2-orange: #F97316;
+            --os2-dark: #0D0D0D;
+            --os2-ground: #FAF9F5;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: #FAF9F5;
+            color: #0D0D0D;
+            overflow-x: clip;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f0ea;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #b8b3a6;
+            border-radius: 999px;
+            border: 2px solid #f1f0ea;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0D0D0D;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Subtle Editorial Film Grain */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+            opacity: 0.028;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* =========================================================
+           1. PRELOADER CURTAIN (Editorial Wordmark Reveal)
+           ========================================================= */
+        .preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0D0D0D;
+            color: #FAF9F5;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            clip-path: inset(0% 0% 0% 0%);
+            transition: clip-path 0.85s var(--ease-expo-in-out), visibility 0.85s;
+            pointer-events: all;
+        }
+
+        .js-anim .preloader {
+            display: flex;
+        }
+
+        .preloader.is-done {
+            clip-path: inset(0% 0% 100% 0%);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .preloader-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            transition: transform 0.7s var(--ease-expo-in-out), opacity 0.55s ease;
+        }
+
+        .preloader.is-done .preloader-inner {
+            transform: translateY(-44px);
+            opacity: 0;
+        }
+
+        .preloader-mask {
+            overflow: hidden;
+            line-height: 1.05;
+        }
+
+        .preloader-word {
+            display: inline-block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.75rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            transform: translateY(115%);
+            animation: wordRise 0.7s var(--ease-expo-out) 0.06s forwards;
+        }
+
+        .preloader-sub {
+            display: inline-block;
+            font-size: 0.7rem;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            color: #a8a29e;
+            transform: translateY(120%);
+            animation: wordRise 0.7s var(--ease-expo-out) 0.16s forwards;
+        }
+
+        .preloader-bar-wrap {
+            width: min(260px, 68vw);
+            height: 2px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .preloader-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #FBBF24, #F97316);
+            transform-origin: left center;
+            transform: scaleX(0);
+        }
+
+        .preloader-count {
+            position: fixed;
+            bottom: 2rem;
+            right: 2.25rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.75rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            color: #FBBF24;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @keyframes wordRise {
+            to {
+                transform: translateY(0%);
+            }
+        }
+
+        /* =========================================================
+           2. CUSTOM MAGNETIC STUDIO CURSOR (Pointer-fine desktop)
+           ========================================================= */
+        .studio-cursor-dot,
+        .studio-cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9990;
+            transform: translate3d(-100px, -100px, 0);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            display: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .js-anim .studio-cursor-dot,
+            .js-anim .studio-cursor-ring {
+                display: flex;
+            }
+        }
+
+        .studio-cursor-dot {
+            width: 7px;
+            height: 7px;
+            margin-left: -3.5px;
+            margin-top: -3.5px;
+            border-radius: 999px;
+            background: #FBBF24;
+            mix-blend-mode: difference;
+            transition: opacity 0.25s ease, transform 0.1s linear, width 0.25s var(--ease-expo-out), height 0.25s var(--ease-expo-out);
+        }
+
+        .studio-cursor-ring {
+            width: 36px;
+            height: 36px;
+            margin-left: -18px;
+            margin-top: -18px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(13, 13, 13, 0.35);
+            align-items: center;
+            justify-content: center;
+            background: rgba(251, 191, 36, 0);
+            backdrop-filter: blur(0px);
+            transition:
+                opacity 0.25s ease,
+                width 0.35s var(--ease-expo-out),
+                height 0.35s var(--ease-expo-out),
+                margin 0.35s var(--ease-expo-out),
+                background-color 0.3s ease,
+                border-color 0.3s ease;
+        }
+
+        .studio-cursor-ring.on-dark {
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+
+        .studio-cursor-ring.is-hover {
+            width: 56px;
+            height: 56px;
+            margin-left: -28px;
+            margin-top: -28px;
+            border-color: #FBBF24;
+            background: rgba(251, 191, 36, 0.14);
+        }
+
+        .studio-cursor-ring.has-label {
+            width: 82px;
+            height: 34px;
+            margin-left: -41px;
+            margin-top: -17px;
+            border-color: #0D0D0D;
+            background: #0D0D0D;
+            color: #FBBF24;
+            box-shadow: 0 10px 30px rgba(13, 13, 13, 0.24);
+        }
+
+        .studio-cursor-ring.has-label.label-gold {
+            background: #FBBF24;
+            border-color: #FBBF24;
+            color: #0D0D0D;
+        }
+
+        .studio-cursor-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.2s ease, transform 0.25s var(--ease-expo-out);
+            white-space: nowrap;
+        }
+
+        .studio-cursor-ring.has-label .studio-cursor-label {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .studio-cursor-dot.is-hidden {
+            opacity: 0 !important;
+        }
+
+        /* =========================================================
+           3. NAVBAR & SCROLL PROGRESS HAIRLINE
+           ========================================================= */
+        .site-header {
+            transition: background-color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .site-header.is-scrolled {
+            background-color: rgba(250, 249, 245, 0.94);
+            box-shadow: 0 10px 30px -18px rgba(13, 13, 13, 0.2);
+            border-color: rgba(13, 13, 13, 0.1);
+        }
+
+        .scroll-progress-bar {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(90deg, #FBBF24, #F97316, #EA580C);
+            transform-origin: left center;
+            transform: scaleX(0);
+            will-change: transform;
+        }
+
+        .nav-link {
+            position: relative;
+            padding: 4px 0;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1.5px;
+            background: #0D0D0D;
+            transform-origin: right center;
+            transform: scaleX(0);
+            transition: transform 0.4s var(--ease-expo-out);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.is-active::after {
+            transform-origin: left center;
+            transform: scaleX(1);
+        }
+
+        .nav-link.is-active {
+            color: #0D0D0D;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #0D0D0D;
+            color: #FBBF24;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            transition: transform 0.45s var(--ease-spring), background-color 0.3s ease;
+        }
+
+        .brand-link:hover .brand-mark {
+            transform: rotate(-8deg) scale(1.08);
+            background: #EA580C;
+            color: #FFFFFF;
+        }
+
+        /* =========================================================
+           4. HERO ATMOSPHERE, GRID, ORBS & SPLIT-LINE REVEAL
+           ========================================================= */
+        .hero-grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 80% 75% at 62% 35%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 75% at 62% 35%, #000 35%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .hero-orb {
+            position: absolute;
+            border-radius: 999px;
+            filter: blur(88px);
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .hero-orb-1 {
+            width: 460px;
+            height: 460px;
+            top: -160px;
+            right: -60px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.32), rgba(249, 115, 22, 0.14) 55%, transparent 72%);
+            animation: orbDrift1 14s ease-in-out infinite alternate;
+        }
+
+        .hero-orb-2 {
+            width: 360px;
+            height: 360px;
+            bottom: -140px;
+            left: 12%;
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.2), rgba(180, 83, 9, 0.08) 60%, transparent 75%);
+            animation: orbDrift2 18s ease-in-out infinite alternate;
+        }
+
+        .hero-mouse-glow {
+            position: absolute;
+            width: 520px;
+            height: 520px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.16), transparent 65%);
+            pointer-events: none;
+            transform: translate3d(-50%, -50%, 0);
+            left: 70%;
+            top: 40%;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            will-change: transform;
+        }
+
+        #top:hover .hero-mouse-glow {
+            opacity: 1;
+        }
+
+        @keyframes orbDrift1 {
+            0% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+            100% {
+                transform: translate3d(-65px, 48px, 0) scale(1.12);
+            }
+        }
+
+        @keyframes orbDrift2 {
+            0% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+            100% {
+                transform: translate3d(80px, -36px, 0) scale(1.08);
+            }
+        }
+
+        /* Hero floating decorative orbital mark */
+        .hero-orbital {
+            position: absolute;
+            right: clamp(-60px, 4vw, 64px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 320px;
+            height: 320px;
+            pointer-events: none;
+            opacity: 0.28;
+        }
+
+        .hero-orbital-ring {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            border: 1px dashed rgba(251, 191, 36, 0.45);
+            animation: slowSpin 38s linear infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-orbital-ring::after {
+            content: '';
+            width: 72%;
+            height: 72%;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        @keyframes slowSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Hero live status dot */
+        .live-dot {
+            position: relative;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #FBBF24;
+        }
+
+        .live-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 999px;
+            border: 1.5px solid #FBBF24;
+            animation: pingSoft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes pingSoft {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.85;
+            }
+            80%, 100% {
+                transform: scale(2.1);
+                opacity: 0;
+            }
+        }
+
+        /* Hero split-line masked reveal */
+        .split-line {
+            display: block;
+            overflow: hidden;
+            padding-bottom: 0.06em;
+            margin-bottom: -0.06em;
+        }
+
+        .split-line > span {
+            display: inline-block;
+            will-change: transform, opacity;
+        }
+
+        .js-anim .split-line > span {
+            transform: translateY(112%) rotate(1.4deg);
+            opacity: 0;
+            transition: transform 0.95s var(--ease-expo-out), opacity 0.65s ease;
+        }
+
+        .js-anim.is-loaded .split-line > span {
+            transform: translateY(0%) rotate(0deg);
+            opacity: 1;
+        }
+
+        .js-anim .hero-fade {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.8s var(--ease-expo-out), transform 0.9s var(--ease-expo-out);
+        }
+
+        .js-anim.is-loaded .hero-fade {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Parallax wrapper inside hero */
+        .hero-parallax-content {
+            will-change: transform, opacity;
+        }
+
+        /* =========================================================
+           5. MAGNETIC BUTTONS & INK-WIPE FILL
+           ========================================================= */
+        .magnetic-btn {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            will-change: transform;
+            transition: transform 0.35s var(--ease-expo-out), box-shadow 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .magnetic-btn .btn-fill {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            transform: translateY(102%);
+            transition: transform 0.45s var(--ease-expo-out);
+        }
+
+        .magnetic-btn:hover .btn-fill {
+            transform: translateY(0%);
+        }
+
+        .magnetic-btn-gold .btn-fill {
+            background: #FFFFFF;
+        }
+
+        .magnetic-btn-ghost .btn-fill {
+            background: #FBBF24;
+        }
+
+        .magnetic-btn-ghost:hover {
+            color: #0D0D0D;
+            border-color: #FBBF24;
+        }
+
+        .magnetic-btn-ghost:hover i {
+            color: #0D0D0D !important;
+        }
+
+        .magnetic-btn-dark .btn-fill {
+            background: #FBBF24;
+        }
+
+        .magnetic-btn-dark:hover {
+            color: #0D0D0D;
+        }
+
+        .magnetic-btn-dark:hover i {
+            color: #0D0D0D !important;
+        }
+
+        .btn-icon-roll {
+            position: relative;
+            display: inline-flex;
+            width: 14px;
+            height: 14px;
+            overflow: hidden;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon-roll i {
+            position: absolute;
+            transition: transform 0.4s var(--ease-expo-out);
+        }
+
+        .btn-icon-roll i:nth-child(2) {
+            transform: translateY(-130%);
+        }
+
+        .magnetic-btn:hover .btn-icon-roll i:nth-child(1) {
+            transform: translateY(130%);
+        }
+
+        .magnetic-btn:hover .btn-icon-roll i:nth-child(2) {
+            transform: translateY(0%);
+        }
+
+        /* =========================================================
+           6. SCROLL-TRIGGERED REVEALS (Mask / Lift / Clip)
+           ========================================================= */
+        .js-anim [data-reveal] {
+            opacity: 0;
+            transform: translateY(34px);
+            transition:
+                opacity 0.85s var(--ease-expo-out),
+                transform 0.95s var(--ease-expo-out),
+                clip-path 1s var(--ease-expo-out);
+            will-change: transform, opacity;
+        }
+
+        .js-anim [data-reveal="clip"] {
+            opacity: 1;
+            transform: translateY(20px);
+            clip-path: inset(0% 0% 100% 0% round 16px);
+        }
+
+        .js-anim [data-reveal="clip-up"] {
+            opacity: 0;
+            transform: translateY(28px) scale(0.985);
+            clip-path: inset(0% 0% 16% 0% round 16px);
+        }
+
+        .js-anim [data-reveal].is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            clip-path: inset(0% 0% 0% 0% round 16px);
+        }
+
+        /* Subtle line-mask heading reveal inside sections */
+        .js-anim [data-text-mask] {
+            overflow: hidden;
+            display: block;
+        }
+
+        .js-anim [data-text-mask] > span {
+            display: inline-block;
+            transform: translateY(108%);
+            opacity: 0;
+            transition: transform 0.9s var(--ease-expo-out), opacity 0.6s ease;
+        }
+
+        .js-anim [data-text-mask].is-visible > span {
+            transform: translateY(0%);
+            opacity: 1;
+        }
+
+        /* =========================================================
+           7. KPI SPOTLIGHT CARDS, TILT & SHIMMER PROGRESS BAR
+           ========================================================= */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+            --mx: 50%;
+            --my: 50%;
+            transform-style: preserve-3d;
+            transition:
+                transform 0.45s var(--ease-expo-out),
+                box-shadow 0.45s var(--ease-expo-out),
+                border-color 0.35s ease;
+        }
+
+        .spotlight-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                360px circle at var(--mx) var(--my),
+                rgba(251, 191, 36, 0.14),
+                transparent 62%
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .spotlight-card.spotlight-orange::before {
+            background: radial-gradient(
+                360px circle at var(--mx) var(--my),
+                rgba(249, 115, 22, 0.14),
+                transparent 62%
+            );
+        }
+
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+
+        .spotlight-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-track-fill {
+            width: 92%;
+            transform-origin: left center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 1.4s var(--ease-expo-out) 0.25s;
+        }
+
+        .js-anim .progress-track-fill {
+            transform: scaleX(0);
+        }
+
+        .js-anim .progress-track-fill.is-visible {
+            transform: scaleX(1);
+        }
+
+        .progress-track-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                105deg,
+                transparent 20%,
+                rgba(255, 255, 255, 0.55) 50%,
+                transparent 80%
+            );
+            transform: translateX(-100%);
+            animation: barShimmer 3.2s var(--ease-expo-in-out) infinite 1.6s;
+        }
+
+        @keyframes barShimmer {
+            0% { transform: translateX(-100%); }
+            55%, 100% { transform: translateX(160%); }
+        }
+
+        /* =========================================================
+           8. KINETIC SCROLL-VELOCITY MARQUEE STRIP
+           ========================================================= */
+        .marquee-strip {
+            position: relative;
+            overflow: hidden;
+            background: #0D0D0D;
+            color: #FAF9F5;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.9rem 0;
+            user-select: none;
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            will-change: transform;
+        }
+
+        .marquee-group {
+            display: flex;
+            align-items: center;
+            gap: 2.25rem;
+            padding-right: 2.25rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .marquee-star {
+            color: #FBBF24;
+            font-size: 0.85rem;
+        }
+
+        /* =========================================================
+           9. INTERACTIVE SVG DONUT CHART
+           ========================================================= */
+        .donut-arc {
+            transition:
+                stroke-dasharray 1.35s var(--ease-expo-out),
+                stroke-width 0.35s var(--ease-expo-out),
+                opacity 0.3s ease,
+                filter 0.35s ease;
+            cursor: pointer;
+            transform-origin: center;
+        }
+
+        .js-anim .donut-arc-completed {
+            stroke-dasharray: 0 100;
+        }
+
+        .js-anim .donut-arc-review {
+            stroke-dasharray: 0 100;
+            transition-delay: 0.45s, 0s, 0s, 0s;
+        }
+
+        .js-anim .donut-wrap.is-visible .donut-arc-completed {
+            stroke-dasharray: 91.67 8.33;
+        }
+
+        .js-anim .donut-wrap.is-visible .donut-arc-review {
+            stroke-dasharray: 8.33 91.67;
+        }
+
+        .donut-wrap.hover-completed .donut-arc-completed {
+            stroke-width: 4.5;
+            filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.55));
+        }
+
+        .donut-wrap.hover-completed .donut-arc-review {
+            opacity: 0.28;
+        }
+
+        .donut-wrap.hover-review .donut-arc-review {
+            stroke-width: 4.7;
+            filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.65));
+        }
+
+        .donut-wrap.hover-review .donut-arc-completed {
+            opacity: 0.28;
+        }
+
+        .donut-legend-row {
+            padding: 6px 10px;
+            margin: 0 -10px;
+            border-radius: 10px;
+            transition: background-color 0.25s ease, transform 0.3s var(--ease-expo-out);
+            cursor: pointer;
+        }
+
+        .donut-legend-row:hover {
+            background-color: #FAF9F5;
+            transform: translateX(4px);
+        }
+
+        /* Delivery Health Cards underline wipe */
+        .health-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s var(--ease-expo-out), box-shadow 0.4s ease, border-color 0.35s ease;
+        }
+
+        .health-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #FBBF24, #F97316);
+            transform-origin: left center;
+            transform: scaleX(0);
+            transition: transform 0.45s var(--ease-expo-out);
+        }
+
+        .health-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(251, 191, 36, 0.6);
+            box-shadow: 0 18px 34px -18px rgba(13, 13, 13, 0.16);
+        }
+
+        .health-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .health-card i {
+            display: inline-block;
+            transition: transform 0.45s var(--ease-spring);
+        }
+
+        .health-card:hover i {
+            transform: scale(1.18) rotate(-6deg);
+        }
+
+        /* =========================================================
+           10. SLIDING FILTER PILL & TABLE ROW STAGGER
+           ========================================================= */
+        .filter-pill-group {
+            position: relative;
+        }
+
+        .filter-pill-indicator {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            border-radius: 0.5rem;
+            background: #0D0D0D;
+            z-index: 0;
+            transition: transform 0.42s var(--ease-expo-out), width 0.42s var(--ease-expo-out);
+            box-shadow: 0 4px 12px rgba(13, 13, 13, 0.18);
+        }
+
+        .filter-btn {
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s ease;
+        }
+
+        .table-row-anim {
+            position: relative;
+            transition: background-color 0.25s ease;
+        }
+
+        .table-row-anim td:first-child {
+            position: relative;
+            transition: padding-left 0.35s var(--ease-expo-out);
+        }
+
+        .table-row-anim td:first-child::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #FBBF24;
+            transform: scaleY(0);
+            transform-origin: center;
+            transition: transform 0.3s var(--ease-expo-out);
+        }
+
+        .table-row-anim:hover td:first-child::before {
+            transform: scaleY(1);
+        }
+
+        .table-row-anim:hover td:first-child {
+            padding-left: 1.6rem;
+        }
+
+        .js-anim .row-enter {
+            opacity: 0;
+            transform: translateY(14px);
+            animation: rowSlideIn 0.52s var(--ease-expo-out) forwards;
+        }
+
+        @keyframes rowSlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================================================
+           11. PREVIEW CARDS DUAL-ARROW LAUNCH & ELEVATION
+           ========================================================= */
+        .preview-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 44px -20px rgba(13, 13, 13, 0.16);
+        }
+
+        .arrow-launch {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .arrow-launch i {
+            position: absolute;
+            transition: transform 0.45s var(--ease-expo-out);
+        }
+
+        .arrow-launch i:nth-child(2) {
+            transform: translate(-150%, 150%);
+        }
+
+        .preview-card:hover .arrow-launch i:nth-child(1) {
+            transform: translate(150%, -150%);
+        }
+
+        .preview-card:hover .arrow-launch i:nth-child(2) {
+            transform: translate(0%, 0%);
+        }
+
+        .preview-card:hover .arrow-launch {
+            transform: scale(1.08);
+        }
+
+        /* =========================================================
+           12. FLOATING BACK-TO-TOP BUTTON
+           ========================================================= */
+        .back-to-top {
+            position: fixed;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            z-index: 60;
+            width: 46px;
+            height: 46px;
+            border-radius: 999px;
+            background: #0D0D0D;
+            color: #FBBF24;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 30px rgba(13, 13, 13, 0.25);
+            opacity: 0;
+            transform: translateY(20px) scale(0.85);
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.45s var(--ease-expo-out), background-color 0.25s ease, color 0.25s ease;
+            cursor: pointer;
+        }
+
+        .back-to-top.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        .back-to-top:hover {
+            background: #FBBF24;
+            color: #0D0D0D;
+        }
+
+        /* Tabular numbers for counters */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* =========================================================
+           12B. FLOATING PROJECT HOVER PREVIEW (Awwwards Reveal)
+           ========================================================= */
+        .preview-grid .preview-card {
+            transition:
+                opacity 0.4s var(--ease-expo-out),
+                transform 0.45s var(--ease-expo-out),
+                box-shadow 0.45s var(--ease-expo-out),
+                border-color 0.35s ease;
+        }
+
+        .preview-grid.is-hovering .preview-card:not(.is-hovered) {
+            opacity: 0.56;
+        }
+
+        .preview-card.is-hovered {
+            z-index: 2;
+        }
+
+        /* Subtle thumbnail hint pill inside card on desktop */
+        .preview-hint-dot {
+            display: none;
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #FBBF24;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .preview-hint-dot {
+                display: inline-block;
+            }
+        }
+
+        .project-hover-preview {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9980;
+            width: 348px;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(-999px, -999px, 0) scale(0.84);
+            transform-origin: center center;
+            will-change: transform, opacity;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0D0D0D;
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            box-shadow:
+                0 32px 70px -18px rgba(13, 13, 13, 0.52),
+                0 12px 28px -12px rgba(13, 13, 13, 0.35),
+                0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+            transition: opacity 0.28s ease;
+            display: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .project-hover-preview {
+                display: block;
+            }
+        }
+
+        .project-hover-preview.is-visible {
+            opacity: 1;
+        }
+
+        .preview-chrome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            background: #141414;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .preview-chrome-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .preview-chrome-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .preview-chrome-dots span:nth-child(1) {
+            background: #F97316;
+        }
+
+        .preview-chrome-dots span:nth-child(2) {
+            background: #FBBF24;
+        }
+
+        .preview-chrome-dots span:nth-child(3) {
+            background: #22C55E;
+        }
+
+        .preview-chrome-url {
+            flex: 1;
+            min-width: 0;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            color: #a8a29e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .preview-chrome-count {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            color: #FBBF24;
+            letter-spacing: 0.08em;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .preview-viewport {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            background: #171717;
+        }
+
+        .preview-slide {
+            position: absolute;
+            inset: 0;
+            margin: 0;
+            opacity: 0;
+            clip-path: inset(100% 0% 0% 0%);
+            transform: scale(1.1);
+            transition:
+                clip-path 0.58s var(--ease-expo-out),
+                opacity 0.38s ease,
+                transform 0.72s var(--ease-expo-out);
+            will-change: transform, opacity, clip-path;
+        }
+
+        .preview-slide.is-prev {
+            opacity: 1;
+            clip-path: inset(0% 0% 0% 0%);
+            transform: scale(1.03);
+            z-index: 1;
+        }
+
+        .preview-slide.is-active {
+            opacity: 1;
+            clip-path: inset(0% 0% 0% 0%);
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        .preview-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .preview-caption-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 12px;
+            background: #0D0D0D;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .preview-caption-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: #FAF9F5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-caption-tag {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #0D0D0D;
+            background: #FBBF24;
+            padding: 2px 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           13. PRINT & REDUCED MOTION PERFECTION
+           ========================================================= */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            .preloader,
+            .studio-cursor-dot,
+            .studio-cursor-ring,
+            .project-hover-preview,
+            .noise-overlay,
+            .hero-mouse-glow {
+                display: none !important;
+            }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .progress-track-fill {
+                transform: scaleX(1) !important;
+            }
+            .donut-arc-completed {
+                stroke-dasharray: 91.67 8.33 !important;
+            }
+            .donut-arc-review {
+                stroke-dasharray: 8.33 91.67 !important;
+            }
+        }
+
+        @media print {
+            .no-print,
+            .preloader,
+            .studio-cursor-dot,
+            .studio-cursor-ring,
+            .noise-overlay,
+            .scroll-progress-bar,
+            .hero-orb,
+            .hero-mouse-glow,
+            .hero-orbital,
+            .marquee-strip,
+            .back-to-top,
+            .project-hover-preview {
+                display: none !important;
+            }
+
+            body {
+                background: #FFFFFF !important;
+            }
+
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e5e7eb !important;
+            }
+
+            [data-reveal],
+            [data-text-mask] > span,
+            .split-line > span,
+            .hero-fade,
+            .row-enter {
+                opacity: 1 !important;
+                transform: none !important;
+                clip-path: none !important;
+                animation: none !important;
+            }
+
+            .progress-track-fill {
+                transform: scaleX(1) !important;
+            }
+
+            .donut-arc-completed {
+                stroke-dasharray: 91.67 8.33 !important;
+            }
+
+            .donut-arc-review {
+                stroke-dasharray: 8.33 91.67 !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-os2-gold selection:text-os2-dark">
+
+    <!-- Editorial Film Grain Overlay -->
+    <div class="noise-overlay no-print" aria-hidden="true"></div>
+
+    <!-- Preloader Curtain -->
+    <div class="preloader no-print" id="preloader" aria-hidden="true">
+        <div class="preloader-inner">
+            <div class="preloader-mask">
+                <span class="preloader-word">OS2 STUDIO<span class="text-os2-gold">.</span></span>
+            </div>
+            <div class="preloader-mask">
+                <span class="preloader-sub">Project Status Report</span>
+            </div>
+            <div class="preloader-bar-wrap">
+                <div class="preloader-bar" id="preloaderBar"></div>
+            </div>
+        </div>
+        <div class="preloader-count" id="preloaderCount">00</div>
+    </div>
+
+    <!-- Custom Studio Cursor (Desktop pointer-fine only) -->
+    <div class="studio-cursor-dot no-print" id="cursorDot" aria-hidden="true"></div>
+    <div class="studio-cursor-ring no-print" id="cursorRing" aria-hidden="true">
+        <span class="studio-cursor-label" id="cursorLabel"></span>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <header id="siteHeader"
+        class="site-header top-4 mx-4 z-50 bg-os2-ground/85 backdrop-blur-md border-b border-stone-200/80 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#top" class="brand-link flex items-center gap-3" data-cursor="TOP">
+                <div class="leading-tight">
+                    <div class="font-display font-bold text-sm text-[#FBBF24] tracking-tight">OS2 STUDIO PROJECTS REPORT</div>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
+                <a href="#summary" class="nav-link hover:text-os2-dark transition-colors">Summary</a>
+                <a href="#breakdown" class="nav-link hover:text-os2-dark transition-colors">Status Chart</a>
+                <a href="#deliverables" class="nav-link hover:text-os2-dark transition-colors">Deliverables</a>
+                <a href="#previews" class="nav-link hover:text-os2-dark transition-colors">Live Previews</a>
+            </nav>
+
+            <button onclick="window.print()" data-magnetic data-cursor="PDF"
+                class="magnetic-btn magnetic-btn-dark inline-flex items-center gap-2 bg-os2-dark text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full cursor-pointer">
+                <span class="btn-fill"></span>
+                <i class="fa-solid fa-print text-os2-gold transition-colors"></i>
+                <span>Print / PDF</span>
+            </button>
+        </div>
+        <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="bg-os2-dark text-white relative overflow-hidden" data-cursor-surface="dark">
+        <!-- Ambient Layers -->
+        <!-- <div class="hero-grid-bg" aria-hidden="true"></div>
+        <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+        <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+        <div class="hero-mouse-glow" id="heroMouseGlow" aria-hidden="true"></div>
+        <div class="hero-orbital hidden lg:block" aria-hidden="true">
+            <div class="hero-orbital-ring"></div>
+        </div> -->
+
+        <div class="hero-parallax-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 relative z-10"
+            id="heroContent">
+            <div class="max-w-3xl">
+                <div class="hero-fade inline-flex items-center gap-2.5 text-sm font-semibold text-os2-gold pb-4 tracking-wide uppercase"
+                    style="transition-delay: 0.05s">
+                    <!-- <span class="live-dot" aria-hidden="true"></span> -->
+                    <h2>OS2 Studios Report</h2>
+                </div>
+
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] mb-5">
+                    <span class="split-line"><span style="transition-delay: 0.12s">Web Development &amp;</span></span>
+                    <span class="split-line"><span style="transition-delay: 0.22s">Design Project <span
+                                class="text-os2-gold">Status</span></span></span>
+                    <span class="split-line"><span style="transition-delay: 0.32s">Report</span></span>
+                </h1>
+
+                <p class="hero-fade text-lg sm:text-xl text-stone-300 leading-relaxed mb-8"
+                    style="transition-delay: 0.42s">
+                    All-time delivery summary, pipeline metrics, and asset register across <strong class="text-white">12
+                        tracked web projects</strong> — Nov 24, 2026 to Dec 14, 2026.
+                </p>
+
+                <div class="hero-fade flex flex-wrap items-center gap-4 mb-10" style="transition-delay: 0.52s">
+                    <a href="#deliverables" data-magnetic data-cursor="EXPLORE"
+                        class="magnetic-btn magnetic-btn-gold inline-flex items-center gap-2.5 bg-os2-gold text-os2-dark font-bold px-6 py-3.5 rounded-full text-sm shadow-lg shadow-amber-500/20">
+                        <span class="btn-fill"></span>
+                        <span>View Deliverables</span>
+                        <span class="btn-icon-roll">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </span>
+                    </a>
+                    <a href="#previews" data-magnetic data-cursor="OPEN"
+                        class="magnetic-btn magnetic-btn-ghost inline-flex items-center gap-2.5 bg-white/10 text-white border border-white/20 font-semibold px-6 py-3.5 rounded-full text-sm">
+                        <span class="btn-fill"></span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-os2-orange transition-colors"></i>
+                        <span>Live Previews</span>
+                    </a>
+                </div>
+
+                <div class="hero-fade pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 text-sm"
+                    style="transition-delay: 0.62s">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-os2-gold text-os2-dark font-display font-bold flex items-center justify-center shadow-md shadow-amber-500/20">
+                            RA
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-white">Raju Prabhu R</div>
+                            <div class="text-stone-400 text-xs">Jr. Web Developer • Intern</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-stone-300">
+                        <i class="fa-regular fa-calendar text-os2-gold"></i>
+                        <span>Report Period: Nov 24 - Dec 14, 2026</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Executive Summary KPI Cards -->
+    <section id="summary" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Active Projects -->
+            <div data-reveal="clip-up" data-tilt data-spotlight
+                class="spotlight-card bg-white rounded-2xl p-6 shadow-md border border-stone-200/70 hover:border-os2-gold/60 print-shadow-none"
+                style="transition-delay: 0.05s">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Active Projects</span>
+                    <span class="w-9 h-9 rounded-xl bg-stone-100 text-os2-dark flex items-center justify-center">
+                        <i class="fa-regular fa-folder-open"></i>
+                    </span>
+                </div>
+                <div class="font-display text-4xl font-bold text-os2-dark tabular-nums" data-count="12">12</div>
+                <p class="text-sm text-stone-500 mt-1">All tracked in OS2 EMS</p>
+            </div>
+
+            <!-- Completed -->
+            <div data-reveal="clip-up" data-tilt data-spotlight
+                class="spotlight-card bg-white rounded-2xl p-6 shadow-md border border-stone-200/70 hover:border-os2-gold/70 print-shadow-none"
+                style="transition-delay: 0.14s">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-os2-amber">Completed</span>
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-os2-amber flex items-center justify-center">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </span>
+                </div>
+                <div class="font-display text-4xl font-bold text-os2-amber tabular-nums" data-count="11">11</div>
+                <p class="text-sm text-stone-500 mt-1">Signed off on schedule</p>
+            </div>
+
+            <!-- In Review -->
+            <div data-reveal="clip-up" data-tilt data-spotlight
+                class="spotlight-card spotlight-orange bg-white rounded-2xl p-6 shadow-md border border-stone-200/70 hover:border-os2-orange/60 print-shadow-none"
+                style="transition-delay: 0.23s">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-os2-orangeDark">In Review</span>
+                    <span class="w-9 h-9 rounded-xl bg-orange-100 text-os2-orangeDark flex items-center justify-center">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </span>
+                </div>
+                <div class="font-display text-4xl font-bold text-os2-orangeDark tabular-nums" data-count="1">1</div>
+                <p class="text-sm text-stone-500 mt-1">Lead Generation Activities</p>
+            </div>
+
+            <!-- Overall Progress & Overdue -->
+            <div data-reveal="clip-up" data-tilt data-spotlight
+                class="spotlight-card bg-white rounded-2xl p-6 shadow-md border border-stone-200/70 hover:border-emerald-400/60 print-shadow-none"
+                style="transition-delay: 0.32s">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Overall Progress</span>
+                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-display text-4xl font-bold text-os2-dark tabular-nums" data-count="92"
+                        data-suffix="%">92%</span>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0
+                        Overdue</span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mt-3">
+                    <div class="progress-track-fill h-full bg-os2-gold rounded-full" id="kpiProgressFill"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kinetic Scroll-Velocity Editorial Ticker -->
+    <div class="marquee-strip mt-14 no-print" data-cursor-surface="dark" aria-hidden="true">
+        <div class="marquee-track" id="marqueeTrack">
+            <div class="marquee-group">
+                <span>OS2 Studio</span><span class="marquee-star">✦</span>
+                <span>12 Tracked Projects</span><span class="marquee-star">✦</span>
+                <span>11 Completed On Schedule</span><span class="marquee-star">✦</span>
+                <span>92% Delivery Rate</span><span class="marquee-star">✦</span>
+                <span>Zero Overdue Tasks</span><span class="marquee-star">✦</span>
+                <span>Nov 24 - Dec 14, 2026</span><span class="marquee-star">✦</span>
+            </div>
+            <div class="marquee-group">
+                <span>OS2 Studio</span><span class="marquee-star">✦</span>
+                <span>12 Tracked Projects</span><span class="marquee-star">✦</span>
+                <span>11 Completed On Schedule</span><span class="marquee-star">✦</span>
+                <span>92% Delivery Rate</span><span class="marquee-star">✦</span>
+                <span>Zero Overdue Tasks</span><span class="marquee-star">✦</span>
+                <span>Nov 24 - Dec 14, 2026</span><span class="marquee-star">✦</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Breakdown Chart & Categories -->
+    <section id="breakdown" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Visual Donut + Legend -->
+            <div data-reveal="clip-up" id="donutCard"
+                class="donut-wrap lg:col-span-5 bg-white rounded-2xl p-8 border border-stone-200/80 shadow-sm print-shadow-none flex flex-col items-center">
+                <h2 class="font-display text-2xl font-bold text-os2-dark self-start mb-1">Status Distribution</h2>
+                <p class="text-sm text-stone-500 self-start mb-6">All-time breakdown across 12 assets</p>
+
+                <!-- SVG Donut Chart (92% Completed, 8% In Review) -->
+                <div class="relative w-52 h-52 flex items-center justify-center mb-6">
+                    <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90 overflow-visible">
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F3F1EC" stroke-width="3.6"></circle>
+                        <!-- Completed: 11/12 = 91.67% -->
+                        <circle id="donutArcCompleted" class="donut-arc donut-arc-completed" cx="18" cy="18" r="15.915"
+                            fill="none" stroke="#FBBF24" stroke-width="3.6" stroke-dasharray="91.67 8.33"
+                            stroke-linecap="butt"></circle>
+                        <!-- In Review: 1/12 = 8.33% -->
+                        <circle id="donutArcReview" class="donut-arc donut-arc-review" cx="18" cy="18" r="15.915"
+                            fill="none" stroke="#F97316" stroke-width="3.6" stroke-dasharray="8.33 91.67"
+                            stroke-dashoffset="-91.67" stroke-linecap="butt"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                        <span id="donutReadoutValue"
+                            class="font-display text-4xl font-bold text-os2-dark tabular-nums transition-colors duration-300"
+                            data-count="92" data-suffix="%">92%</span>
+                        <span id="donutReadoutLabel"
+                            class="text-xs font-semibold text-stone-500 uppercase tracking-wider transition-colors duration-300">Completed</span>
+                    </div>
+                </div>
+
+                <div class="w-full space-y-1.5 text-sm">
+                    <div class="donut-legend-row flex items-center justify-between" data-donut-segment="completed">
+                        <span class="flex items-center gap-2 font-medium"><span
+                                class="w-3 h-3 rounded-full bg-os2-gold"></span> Completed</span>
+                        <span class="font-display font-bold text-os2-amber">11 (92%)</span>
+                    </div>
+                    <div class="donut-legend-row flex items-center justify-between" data-donut-segment="review">
+                        <span class="flex items-center gap-2 font-medium"><span
+                                class="w-3 h-3 rounded-full bg-os2-orange"></span> In Review</span>
+                        <span class="font-display font-bold text-os2-orangeDark">1 (8%)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-stone-500 pt-1">
+                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-stone-200"></span> In
+                            Progress / On Hold / Overdue</span>
+                        <span class="font-display font-bold">0 (0%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horizontal Bars & Highlights -->
+            <div class="lg:col-span-7 space-y-6">
+                <div>
+                    <p data-reveal class="text-xs font-bold uppercase tracking-widest text-os2-amber mb-2">Delivery Health
+                    </p>
+                    <h2 data-text-mask class="font-display text-3xl font-bold text-os2-dark mb-3">
+                        <span>Zero Bottlenecks, 100% On-Time</span>
+                    </h2>
+                    <p data-reveal class="text-stone-600 leading-relaxed" style="transition-delay: 0.1s">
+                        Between November 24 and December 14, 2026, all 11 web development, admin panel, and UI/UX
+                        deliverables were completed on schedule with zero overdue tasks.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div data-reveal="clip-up"
+                        class="health-card bg-white rounded-xl p-5 border border-stone-200/80 print-shadow-none"
+                        style="transition-delay: 0.08s">
+                        <i class="fa-solid fa-globe text-os2-orangeDark text-xl mb-3"></i>
+                        <h3 class="font-display font-bold text-lg text-os2-dark mb-1">Client Websites</h3>
+                        <p class="text-sm text-stone-600">Hotel Interactive, Malaysia Hotel, Ozara Zylife.</p>
+                    </div>
+                    <div data-reveal="clip-up"
+                        class="health-card bg-white rounded-xl p-5 border border-stone-200/80 print-shadow-none"
+                        style="transition-delay: 0.18s">
+                        <i class="fa-solid fa-sliders text-os2-orangeDark text-xl mb-3"></i>
+                        <h3 class="font-display font-bold text-lg text-os2-dark mb-1">Admin &amp; UI</h3>
+                        <p class="text-sm text-stone-600">Admin panel builds, rework, UI improvements.</p>
+                    </div>
+                    <div data-reveal="clip-up"
+                        class="health-card bg-white rounded-xl p-5 border border-stone-200/80 print-shadow-none"
+                        style="transition-delay: 0.28s">
+                        <i class="fa-solid fa-wand-magic-sparkles text-os2-orangeDark text-xl mb-3"></i>
+                        <h3 class="font-display font-bold text-lg text-os2-dark mb-1">Research &amp; Growth</h3>
+                        <p class="text-sm text-stone-600">OS2 Studio design, content, lead generation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filterable Deliverables Table -->
+    <section id="deliverables" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div data-reveal="clip-up"
+            class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden print-shadow-none">
+            <div
+                class="p-6 sm:p-8 border-b border-stone-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-os2-amber mb-1">Detailed Project
+                        Breakdown</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-os2-dark">Complete Asset Register (12
+                        Projects)</h2>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 no-print">
+                    <!-- Filter Buttons with Sliding Pill -->
+                    <div id="filterPillGroup"
+                        class="filter-pill-group inline-flex bg-os2-ground p-1 rounded-xl border border-stone-200">
+                        <div class="filter-pill-indicator" id="filterPillIndicator" aria-hidden="true"></div>
+                        <button data-filter="All" data-cursor="FILTER"
+                            class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-white cursor-pointer">All
+                            (12)</button>
+                        <button data-filter="Completed" data-cursor="FILTER"
+                            class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-os2-dark cursor-pointer">Completed
+                            (11)</button>
+                        <button data-filter="In Review" data-cursor="FILTER"
+                            class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-os2-dark cursor-pointer">In
+                            Review (1)</button>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative">
+                        <i
+                            class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                        <input id="searchInput" type="text" placeholder="Search projects..."
+                            class="w-full sm:w-56 pl-9 pr-4 py-2 text-sm bg-os2-ground border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-os2-gold transition-shadow" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-os2-dark text-white text-xs uppercase tracking-wider">
+                            <th class="py-4 px-5 font-bold">Project Name</th>
+                            <th class="py-4 px-5 font-bold">Type of Asset</th>
+                            <th class="py-4 px-5 font-bold whitespace-nowrap">Start Date</th>
+                            <th class="py-4 px-5 font-bold whitespace-nowrap">Expected Date</th>
+                            <th class="py-4 px-5 font-bold">Status</th>
+                            <th class="py-4 px-5 font-bold">Overdue</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projectTableBody" class="divide-y divide-stone-100 text-sm">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="hidden py-12 text-center text-stone-500 text-sm">
+                No projects match your search or filter.
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Project Previews -->
+    <section id="previews" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div class="mb-8">
+            <p data-reveal class="text-xs font-bold uppercase tracking-widest text-os2-amber mb-1">Live Deployments</p>
+            <h2 data-text-mask class="font-display text-3xl font-bold text-os2-dark">
+                <span>Project Preview Links</span>
+            </h2>
+        </div>
+
+        <div id="previewsGrid" class="preview-grid grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Ozora Zylife Clone Web -->
+            <a href="https://ozora-zylife-clone-j4yy.vercel.app/" target="_blank" rel="noopener noreferrer"
+                data-reveal="clip-up" data-spotlight data-cursor="VISIT ↗" data-preview-index="0"
+                data-preview-title="Ozora Website" data-preview-tag="Recreation"
+                data-preview-url="ozora-zylife-clone-j4yy.vercel.app" style="transition-delay: 0.04s"
+                class="spotlight-card preview-card group bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:border-os2-gold flex items-start justify-between gap-4 print-shadow-none">
+                <div>
+                    <span
+                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-os2-amber bg-amber-50 px-2.5 py-1 rounded-full mb-3"><span class="preview-hint-dot"></span>Website
+                        Recreation</span>
+                    <h3
+                        class="font-display text-xl font-bold text-os2-dark group-hover:text-os2-amber transition-colors">
+                        Ozora Website</h3>
+                    <p class="text-sm text-stone-500 mt-1 break-all">https://ozora-zylife-clone-j4yy.vercel.app/</p>
+                </div>
+                <span
+                    class="arrow-launch w-10 h-10 shrink-0 rounded-full bg-os2-ground group-hover:bg-os2-gold text-os2-dark flex items-center justify-center transition-all duration-300">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </span>
+            </a>
+            <!-- Ozora Zylife Admin Panel -->
+            <a href="https://ozora-zylife-admin-panel.vercel.app" target="_blank" rel="noopener noreferrer"
+                data-reveal="clip-up" data-spotlight data-cursor="VISIT ↗" data-preview-index="1"
+                data-preview-title="Ozora Admin Panel" data-preview-tag="Admin Panel"
+                data-preview-url="ozora-zylife-admin-panel.vercel.app" style="transition-delay: 0.1s"
+                class="spotlight-card spotlight-orange preview-card group bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:border-os2-orange flex items-start justify-between gap-4 print-shadow-none">
+                <div>
+                    <span
+                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-os2-orangeDark bg-orange-50 px-2.5 py-1 rounded-full mb-3"><span class="preview-hint-dot"></span>Admin
+                        Panel</span>
+                    <h3
+                        class="font-display text-xl font-bold text-os2-dark group-hover:text-os2-orangeDark transition-colors">
+                        Ozora Admin Panel</h3>
+                    <p class="text-sm text-stone-500 mt-1 break-all">https://ozora-zylife-admin-panel.vercel.app</p>
+                </div>
+                <span
+                    class="arrow-launch w-10 h-10 shrink-0 rounded-full bg-os2-ground group-hover:bg-os2-orange group-hover:text-white text-os2-dark flex items-center justify-center transition-all duration-300">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </span>
+            </a>
+            <!-- Malaysia Recipe Landing -->
+            <a href="https://rajuprabhu-r.github.io/awwward-restaurant-landing-page/" target="_blank"
+                rel="noopener noreferrer" data-reveal="clip-up" data-spotlight data-cursor="VISIT ↗"
+                data-preview-index="2" data-preview-title="Malaysia Website" data-preview-tag="Client Site"
+                data-preview-url="rajuprabhu-r.github.io/awwward-restaurant..." style="transition-delay: 0.16s"
+                class="spotlight-card preview-card group bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:border-os2-gold flex items-start justify-between gap-4 print-shadow-none">
+                <div>
+                    <span
+                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-os2-amber bg-amber-50 px-2.5 py-1 rounded-full mb-3"><span class="preview-hint-dot"></span>Client
+                        Website</span>
+                    <h3
+                        class="font-display text-xl font-bold text-os2-dark group-hover:text-os2-amber transition-colors">
+                        Malaysia Website</h3>
+                    <p class="text-sm text-stone-500 mt-1 break-all">
+                        https://rajuprabhu-r.github.io/awwward-restaurant-landing-page/</p>
+                </div>
+                <span
+                    class="arrow-launch w-10 h-10 shrink-0 rounded-full bg-os2-ground group-hover:bg-os2-gold text-os2-dark flex items-center justify-center transition-all duration-300">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </span>
+            </a>
+            <!-- Meditation Landing -->
+            <a href="https://meditation-landing-page-mocha.vercel.app/" target="_blank" rel="noopener noreferrer"
+                data-reveal="clip-up" data-spotlight data-cursor="VISIT ↗" data-preview-index="3"
+                data-preview-title="Meditation Landing Page" data-preview-tag="Landing Page"
+                data-preview-url="meditation-landing-page-mocha.vercel.app" style="transition-delay: 0.22s"
+                class="spotlight-card spotlight-orange preview-card group bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:border-os2-orange flex items-start justify-between gap-4 print-shadow-none">
+                <div>
+                    <span
+                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-os2-orangeDark bg-orange-50 px-2.5 py-1 rounded-full mb-3"><span class="preview-hint-dot"></span>Landing
+                        Page</span>
+                    <h3
+                        class="font-display text-xl font-bold text-os2-dark group-hover:text-os2-orangeDark transition-colors">
+                        Meditation Landing Page</h3>
+                    <p class="text-sm text-stone-500 mt-1 break-all">https://meditation-landing-page-mocha.vercel.app/
+                    </p>
+                </div>
+                <span
+                    class="arrow-launch w-10 h-10 shrink-0 rounded-full bg-os2-ground group-hover:bg-os2-orange group-hover:text-white text-os2-dark flex items-center justify-center transition-all duration-300">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </span>
+            </a>
+            <!-- Modern Agency -->
+            <a href="https://modern-agency-landing-page.vercel.app/" target="_blank" rel="noopener noreferrer"
+                data-reveal="clip-up" data-spotlight data-cursor="VISIT ↗" data-preview-index="4"
+                data-preview-title="Simple Modern Agency" data-preview-tag="Agency"
+                data-preview-url="modern-agency-landing-page.vercel.app" style="transition-delay: 0.28s"
+                class="spotlight-card spotlight-orange preview-card group bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:border-os2-orange flex items-start justify-between gap-4 print-shadow-none">
+                <div>
+                    <span
+                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-os2-orangeDark bg-orange-50 px-2.5 py-1 rounded-full mb-3"><span class="preview-hint-dot"></span>Agency Landing
+                        Page</span>
+                    <h3
+                        class="font-display text-xl font-bold text-os2-dark group-hover:text-os2-orangeDark transition-colors">
+                        Simple Modern Agency Landing Page</h3>
+                    <p class="text-sm text-stone-500 mt-1 break-all">https://modern-agency-landing-page.vercel.app/</p>
+                </div>
+                <span
+                    class="arrow-launch w-10 h-10 shrink-0 rounded-full bg-os2-ground group-hover:bg-os2-orange group-hover:text-white text-os2-dark flex items-center justify-center transition-all duration-300">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </span>
+            </a>
+            <!-- Hotel Landing Page -->
+            <a href="https://restarunt-awwward-style.vercel.app/" target="_blank" rel="noopener noreferrer"
+                data-reveal="clip-up" data-spotlight data-cursor="VISIT ↗" data-preview-index="5"
+                data-preview-title="Awwwards Restaurant" data-preview-tag="Hotel Site"
+                data-preview-url="restarunt-awwward-style.vercel.app" style="transition-delay: 0.34s"
+                class="spotlight-card spotlight-orange preview-card group bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:border-os2-orange flex items-start justify-between gap-4 print-shadow-none">
+                <div>
+                    <span
+                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-os2-orangeDark bg-orange-50 px-2.5 py-1 rounded-full mb-3"><span class="preview-hint-dot"></span>Awwards Style Hotel Website</span>
+                    <h3
+                        class="font-display text-xl font-bold text-os2-dark group-hover:text-os2-orangeDark transition-colors">
+                        Awwwards Restarunt Landing Page</h3>
+                    <p class="text-sm text-stone-500 mt-1 break-all">https://restarunt-awwward-style.vercel.app/</p>
+                </div>
+                <span
+                    class="arrow-launch w-10 h-10 shrink-0 rounded-full bg-os2-ground group-hover:bg-os2-orange group-hover:text-white text-os2-dark flex items-center justify-center transition-all duration-300">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </span>
+            </a>
+            <!-- Gaming Site -->
+            <a href="https://awwward-style-landing.vercel.app/" target="_blank" rel="noopener noreferrer"
+                data-reveal="clip-up" data-spotlight data-cursor="VISIT ↗" data-preview-index="6"
+                data-preview-title="Gaming Site" data-preview-tag="Gaming"
+                data-preview-url="awwward-style-landing.vercel.app" style="transition-delay: 0.4s"
+                class="md:col-span-2 spotlight-card spotlight-orange preview-card group bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:border-os2-orange flex items-start md:items-center justify-between gap-4 print-shadow-none">
+                <div>
+                    <span
+                        class="inline-block text-[11px] font-bold uppercase tracking-wider text-os2-orangeDark bg-orange-50 px-2.5 py-1 rounded-full mb-3"><span class="preview-hint-dot"></span>Awwards Style Gaming</span>
+                    <h3
+                        class="font-display text-xl font-bold text-os2-dark group-hover:text-os2-orangeDark transition-colors">
+                        Gaming Site</h3>
+                    <p class="text-sm text-stone-500 mt-1 break-all">https://awwward-style-landing.vercel.app/</p>
+                </div>
+                <span
+                    class="arrow-launch w-10 h-10 shrink-0 rounded-full bg-os2-ground group-hover:bg-os2-orange group-hover:text-white text-os2-dark flex items-center justify-center transition-all duration-300">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </span>
+            </a>
+        </div>
+
+        <!-- Floating Hover Project Preview Window (Desktop Pointer-Fine) -->
+        <div id="projectHoverPreview" class="project-hover-preview no-print" aria-hidden="true">
+            <div class="preview-chrome">
+                <!-- <div class="preview-chrome-dots"><span></span><span></span><span></span></div> -->
+                <div id="previewChromeUrl" class="preview-chrome-url">ozora-zylife-clone-j4yy.vercel.app</div>
+                <div id="previewChromeCount" class="preview-chrome-count">01/07</div>
+            </div>
+            <div class="preview-viewport">
+                <figure class="preview-slide"><img src="projects/ozora-zylife.png" alt="Ozora Website preview" loading="eager" decoding="async" /></figure>
+                <figure class="preview-slide"><img src="projects/ozora-admin-panel.png" alt="Ozora Admin Panel preview" loading="eager" decoding="async" /></figure>
+                <figure class="preview-slide"><img src="projects/malaysia-website.png" alt="Malaysia Website preview" loading="eager" decoding="async" /></figure>
+                <figure class="preview-slide"><img src="projects/meditation-landing-page.png" alt="Meditation Landing Page preview" loading="eager" decoding="async" /></figure>
+                <figure class="preview-slide"><img src="projects/simple-Modern-Agency.png" alt="Simple Modern Agency Landing Page preview" loading="eager" decoding="async" /></figure>
+                <figure class="preview-slide"><img src="projects/awwwards-style-hotel.png" alt="Awwwards Restaurant Landing Page preview" loading="eager" decoding="async" /></figure>
+                <figure class="preview-slide"><img src="projects/gaming-landing-awwwards.png" alt="Gaming Site preview" loading="eager" decoding="async" /></figure>
+            </div>
+            <div class="preview-caption-bar">
+                <span id="previewCaptionTitle" class="preview-caption-title">Ozora Website</span>
+                <span id="previewCaptionTag" class="preview-caption-tag">Recreation</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-os2-dark text-stone-400 py-10 border-t border-white/10" data-cursor-surface="dark">
+        <div data-reveal
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-center sm:text-left">
+                <strong class="text-white font-display">OS2 Studio</strong> • Project Report by <span
+                    class="text-os2-gold font-medium">Raju Prabhu R</span> (Jr. Web Developer)
+            </div>
+            <button onclick="window.print()" data-magnetic data-cursor="PDF"
+                class="magnetic-btn magnetic-btn-gold no-print inline-flex items-center gap-2 bg-os2-gold text-os2-dark font-bold text-xs px-5 py-2.5 rounded-full cursor-pointer">
+                <span class="btn-fill"></span>
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Print / Export PDF</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Back to Top Floating Magnetic Pill -->
+    <button id="backToTop" class="back-to-top no-print" aria-label="Scroll back to top" data-magnetic data-cursor="UP">
+        <i class="fa-solid fa-arrow-up text-sm"></i>
+    </button>
+
+    <script>
+        /* =========================================================
+           DATA & FILTERABLE ASSET REGISTER
+           ========================================================= */
+        const projects = [
+            { name: "Lead Generation Activities", type: "Lead Generation", start: "2026-12-14", expected: "2026-12-14", status: "In Review", overdue: "Current" },
+            { name: "Website Development", type: "Website Development", start: "2026-12-10", expected: "2026-12-10", status: "Completed", overdue: "Current" },
+            { name: "Hotel Interactive Website Development", type: "WorkoteInteractive Website", start: "2026-12-07", expected: "2026-12-08", status: "Completed", overdue: "Current" },
+            { name: "Malaysia Hotel Website Development", type: "Website Development", start: "2026-12-04", expected: "2026-12-04", status: "Completed", overdue: "Current" },
+            { name: "Website Admin Panel Modification", type: "Website Development", start: "2026-12-03", expected: "2026-12-03", status: "Completed", overdue: "Current" },
+            { name: "Website Admin panel created", type: "Admin panel created", start: "2026-12-02", expected: "2026-12-02", status: "Completed", overdue: "Current" },
+            { name: "Website Rework", type: "Website", start: "2026-12-01", expected: "2026-12-01", status: "Completed", overdue: "Current" },
+            { name: "Website Corrections & UI Improvements", type: "Website Development", start: "2026-11-30", expected: "2026-11-30", status: "Completed", overdue: "Current" },
+            { name: "Ozara Zylife - Website Recreation", type: "Website Development", start: "2026-11-27", expected: "2026-11-27", status: "Completed", overdue: "Current" },
+            { name: "Website Enhancement", type: "Website Enhancement", start: "2026-11-26", expected: "2026-11-26", status: "Completed", overdue: "Current" },
+            { name: "Creative Website Content & Reference Research - OS2 Studio", type: "Website Content / Creative Research", start: "2026-11-25", expected: "2026-11-25", status: "Completed", overdue: "Current" },
+            { name: "OS2 Studio - Landing Page Design", type: "Landing Page", start: "2026-11-24", expected: "2026-11-24", status: "Completed", overdue: "Current" }
+        ];
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+        let activeFilter = "All";
+        const tbody = document.getElementById("projectTableBody");
+        const emptyState = document.getElementById("emptyState");
+        const searchInput = document.getElementById("searchInput");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const filterPillIndicator = document.getElementById("filterPillIndicator");
+
+        function updateFilterPill(activeBtn) {
+            if (!filterPillIndicator || !activeBtn) return;
+            filterPillIndicator.style.width = `${activeBtn.offsetWidth}px`;
+            filterPillIndicator.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+        }
+
+        function renderTable(animate = true) {
+            const q = searchInput.value.toLowerCase().trim();
+            const filtered = projects.filter(p => {
+                const matchesFilter = activeFilter === "All" || p.status === activeFilter;
+                const matchesQuery = p.name.toLowerCase().includes(q) || p.type.toLowerCase().includes(q);
+                return matchesFilter && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            tbody.innerHTML = filtered.map((p, idx) => {
+                const badgeClass = p.status === "Completed"
+                    ? "bg-amber-100 text-os2-amber"
+                    : "bg-orange-100 text-os2-orangeDark";
+                const enterClass = animate && !reducedMotion ? "row-enter" : "";
+                const delay = Math.min(idx * 42, 420);
+                return `
+                    <tr class="table-row-anim ${enterClass} hover:bg-os2-ground/80" style="animation-delay: ${delay}ms">
+                        <td class="py-4 px-5 font-semibold text-os2-dark" style="animation-delay: ${delay}ms">${p.name}</td>
+                        <td class="py-4 px-5 text-stone-600">${p.type}</td>
+                        <td class="py-4 px-5 text-stone-500 whitespace-nowrap">${p.start}</td>
+                        <td class="py-4 px-5 text-stone-500 whitespace-nowrap">${p.expected}</td>
+                        <td class="py-4 px-5 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${badgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${p.status === 'Completed' ? 'bg-os2-amber' : 'bg-os2-orangeDark'}"></span>
+                                ${p.status}
+                            </span>
+                        </td>
+                        <td class="py-4 px-5 whitespace-nowrap">
+                            <span class="text-xs font-bold text-emerald-700">${p.overdue}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                activeFilter = btn.dataset.filter;
+                filterButtons.forEach(b => {
+                    b.classList.remove("text-white");
+                    b.classList.add("text-stone-600");
+                });
+                btn.classList.add("text-white");
+                btn.classList.remove("text-stone-600");
+                updateFilterPill(btn);
+                renderTable(true);
+            });
+        });
+
+        searchInput.addEventListener("input", () => renderTable(true));
+        renderTable(false);
+
+        const initialActiveBtn = document.querySelector('.filter-btn[data-filter="All"]');
+        requestAnimationFrame(() => updateFilterPill(initialActiveBtn));
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                const currentBtn = document.querySelector(`.filter-btn[data-filter="${activeFilter}"]`);
+                updateFilterPill(currentBtn);
+            });
+        }
+        window.addEventListener("resize", () => {
+            const currentBtn = document.querySelector(`.filter-btn[data-filter="${activeFilter}"]`);
+            updateFilterPill(currentBtn);
+        });
+
+        /* =========================================================
+           1. PRELOADER CURTAIN SEQUENCE
+           ========================================================= */
+        const root = document.documentElement;
+        const preloader = document.getElementById("preloader");
+        const preloaderBar = document.getElementById("preloaderBar");
+        const preloaderCount = document.getElementById("preloaderCount");
+
+        function revealHeroAndInitial() {
+            root.classList.add("is-loaded");
+            // Ensure above-the-fold KPI cards check immediately after hero starts
+            setTimeout(() => {
+                checkScrollReveals();
+            }, 220);
+        }
+
+        if (reducedMotion || !preloader) {
+            root.classList.add("is-loaded");
+            if (preloader) preloader.style.display = "none";
+        } else {
+            const duration = 820;
+            const start = performance.now();
+
+            function tickPreloader(now) {
+                const raw = Math.min((now - start) / duration, 1);
+                // Smooth expo-out progress feel
+                const eased = raw === 1 ? 1 : 1 - Math.pow(2, -10 * raw);
+                const pct = Math.round(eased * 100);
+                if (preloaderBar) preloaderBar.style.transform = `scaleX(${eased})`;
+                if (preloaderCount) preloaderCount.textContent = String(pct).padStart(2, "0");
+
+                if (raw < 1) {
+                    requestAnimationFrame(tickPreloader);
+                } else {
+                    setTimeout(() => {
+                        preloader.classList.add("is-done");
+                        setTimeout(revealHeroAndInitial, 160);
+                    }, 90);
+                }
+            }
+            requestAnimationFrame(tickPreloader);
+        }
+
+        /* =========================================================
+           2. COUNT-UP NUMERALS (Expo Ease-Out)
+           ========================================================= */
+        function animateCounter(el) {
+            if (el.dataset.counted === "true") return;
+            el.dataset.counted = "true";
+            const target = Number(el.dataset.count);
+            const suffix = el.dataset.suffix || "";
+            if (reducedMotion || Number.isNaN(target)) {
+                el.textContent = `${target}${suffix}`;
+                return;
+            }
+            const duration = target <= 12 ? 900 : 1250;
+            const start = performance.now();
+            el.textContent = `0${suffix}`;
+
+            function step(now) {
+                const t = Math.min((now - start) / duration, 1);
+                const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+                el.textContent = `${Math.round(target * eased)}${suffix}`;
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = `${target}${suffix}`;
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        /* =========================================================
+           3. SCROLL-TRIGGERED REVEALS (Observer + Viewport Failsafe)
+           ========================================================= */
+        const revealEls = document.querySelectorAll("[data-reveal], [data-text-mask]");
+        const kpiProgressFill = document.getElementById("kpiProgressFill");
+        const donutCard = document.getElementById("donutCard");
+
+        function triggerElement(el) {
+            if (el.classList.contains("is-visible")) return;
+            el.classList.add("is-visible");
+            // Clear stagger delay after entrance finishes so hover/tilt responds instantaneously
+            const delayMs = parseFloat(el.style.transitionDelay || "0") * 1000;
+            if (el.matches("[data-tilt], [data-spotlight], .health-card")) {
+                setTimeout(() => {
+                    el.style.transitionDelay = "0s";
+                }, delayMs + 950);
+            }
+            el.querySelectorAll("[data-count]").forEach(animateCounter);
+            if (el.contains(kpiProgressFill) && kpiProgressFill) {
+                kpiProgressFill.classList.add("is-visible");
+            }
+            if (el === donutCard) {
+                donutCard.querySelectorAll("[data-count]").forEach(animateCounter);
+            }
+        }
+
+        function checkScrollReveals() {
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+            revealEls.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < vh * 0.94 && rect.bottom > 0) {
+                    triggerElement(el);
+                }
+            });
+        }
+
+        if ("IntersectionObserver" in window && !reducedMotion) {
+            const io = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        triggerElement(entry.target);
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.12,
+                rootMargin: "0px 0px -48px 0px"
+            });
+
+            revealEls.forEach(el => io.observe(el));
+        } else {
+            revealEls.forEach(triggerElement);
+        }
+
+        // Force reveal everything for clean PDF / Print
+        window.addEventListener("beforeprint", () => {
+            revealEls.forEach(triggerElement);
+            if (kpiProgressFill) kpiProgressFill.classList.add("is-visible");
+            if (donutCard) donutCard.classList.add("is-visible");
+            document.querySelectorAll("[data-count]").forEach(el => {
+                el.textContent = `${el.dataset.count}${el.dataset.suffix || ""}`;
+            });
+        });
+
+        /* =========================================================
+           4. INTERACTIVE SVG DONUT HOVER
+           ========================================================= */
+        const donutReadoutValue = document.getElementById("donutReadoutValue");
+        const donutReadoutLabel = document.getElementById("donutReadoutLabel");
+        const arcCompleted = document.getElementById("donutArcCompleted");
+        const arcReview = document.getElementById("donutArcReview");
+
+        function setDonutState(segment) {
+            if (!donutCard || !donutReadoutValue || !donutReadoutLabel) return;
+            donutCard.classList.remove("hover-completed", "hover-review");
+
+            if (segment === "completed") {
+                donutCard.classList.add("hover-completed");
+                donutReadoutValue.textContent = "11/12";
+                donutReadoutLabel.textContent = "Completed";
+                donutReadoutValue.style.color = "#B45309";
+            } else if (segment === "review") {
+                donutCard.classList.add("hover-review");
+                donutReadoutValue.textContent = "1/12";
+                donutReadoutLabel.textContent = "In Review";
+                donutReadoutValue.style.color = "#EA580C";
+            } else {
+                donutReadoutValue.textContent = "92%";
+                donutReadoutLabel.textContent = "Completed";
+                donutReadoutValue.style.color = "";
+            }
+        }
+
+        if (arcCompleted) {
+            arcCompleted.addEventListener("mouseenter", () => setDonutState("completed"));
+            arcCompleted.addEventListener("mouseleave", () => setDonutState(null));
+        }
+        if (arcReview) {
+            arcReview.addEventListener("mouseenter", () => setDonutState("review"));
+            arcReview.addEventListener("mouseleave", () => setDonutState(null));
+        }
+        document.querySelectorAll("[data-donut-segment]").forEach(row => {
+            const seg = row.dataset.donutSegment;
+            row.addEventListener("mouseenter", () => setDonutState(seg));
+            row.addEventListener("mouseleave", () => setDonutState(null));
+        });
+
+        /* =========================================================
+           5. SCROLL PROGRESS, HEADER ELEVATION, HERO PARALLAX & SPY
+           ========================================================= */
+        const siteHeader = document.getElementById("siteHeader");
+        const scrollProgressBar = document.getElementById("scrollProgressBar");
+        const heroSection = document.getElementById("top");
+        const heroContent = document.getElementById("heroContent");
+        const backToTop = document.getElementById("backToTop");
+        const navLinks = document.querySelectorAll(".nav-link");
+        const sections = Array.from(document.querySelectorAll("section[id]"));
+
+        let lastScrollY = window.scrollY;
+        let scrollVelocity = 0;
+
+        function onScrollFrame() {
+            const y = window.scrollY;
+            const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+            const progress = Math.min(Math.max(y / maxScroll, 0), 1);
+
+            if (scrollProgressBar) {
+                scrollProgressBar.style.transform = `scaleX(${progress})`;
+            }
+            if (siteHeader) {
+                siteHeader.classList.toggle("is-scrolled", y > 24);
+            }
+            if (backToTop) {
+                backToTop.classList.toggle("is-visible", y > 480);
+            }
+
+            // Hero content parallax fade
+            if (!reducedMotion && heroSection && heroContent) {
+                const heroH = heroSection.offsetHeight || 540;
+                if (y <= heroH * 1.15) {
+                    const ratio = Math.min(y / heroH, 1);
+                    heroContent.style.transform = `translate3d(0, ${y * 0.22}px, 0)`;
+                    heroContent.style.opacity = `${Math.max(1 - ratio * 0.85, 0.15)}`;
+                }
+            }
+
+            // Active navigation link spy
+            let currentId = "";
+            for (const sec of sections) {
+                const top = sec.offsetTop - 160;
+                if (y >= top) currentId = sec.id;
+            }
+            navLinks.forEach(link => {
+                const href = link.getAttribute("href");
+                link.classList.toggle("is-active", href === `#${currentId}`);
+            });
+
+            // Smooth velocity delta for kinetic marquee
+            scrollVelocity += (y - lastScrollY) * 0.35;
+            lastScrollY = y;
+        }
+
+        window.addEventListener("scroll", () => {
+            onScrollFrame();
+            checkScrollReveals();
+        }, { passive: true });
+        onScrollFrame();
+
+        if (backToTop) {
+            backToTop.addEventListener("click", () => {
+                window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+            });
+        }
+
+        /* =========================================================
+           6. KINETIC SCROLL-VELOCITY MARQUEE
+           ========================================================= */
+        const marqueeTrack = document.getElementById("marqueeTrack");
+        if (marqueeTrack && !reducedMotion) {
+            let offsetX = 0;
+            const baseSpeed = 0.65;
+
+            function animateMarquee() {
+                const group = marqueeTrack.querySelector(".marquee-group");
+                const halfWidth = group ? group.offsetWidth : 0;
+
+                // Decay scroll velocity smoothly
+                scrollVelocity *= 0.9;
+                const speedBoost = Math.min(Math.max(scrollVelocity * 0.18, -8), 8);
+                offsetX -= (baseSpeed + Math.abs(speedBoost));
+
+                if (halfWidth > 0 && Math.abs(offsetX) >= halfWidth) {
+                    offsetX += halfWidth;
+                }
+
+                const skew = Math.min(Math.max(-speedBoost * 0.85, -6), 6);
+                marqueeTrack.style.transform = `translate3d(${offsetX}px, 0, 0) skewX(${skew}deg)`;
+                requestAnimationFrame(animateMarquee);
+            }
+            requestAnimationFrame(animateMarquee);
+        }
+
+        /* =========================================================
+           7. HERO AMBIENT MOUSE GLOW, CARD SPOTLIGHT & 3D TILT
+           ========================================================= */
+        const heroMouseGlow = document.getElementById("heroMouseGlow");
+        if (finePointer && !reducedMotion && heroSection && heroMouseGlow) {
+            heroSection.addEventListener("mousemove", e => {
+                const rect = heroSection.getBoundingClientRect();
+                heroMouseGlow.style.left = `${e.clientX - rect.left}px`;
+                heroMouseGlow.style.top = `${e.clientY - rect.top}px`;
+            });
+        }
+
+        if (finePointer && !reducedMotion) {
+            document.querySelectorAll("[data-spotlight]").forEach(card => {
+                card.addEventListener("mousemove", e => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+                    card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+                });
+            });
+
+            document.querySelectorAll("[data-tilt]").forEach(card => {
+                card.addEventListener("mousemove", e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    const rotY = x * 6.5;
+                    const rotX = -y * 6.5;
+                    card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+                });
+                card.addEventListener("mouseleave", () => {
+                    card.style.transform = "";
+                });
+            });
+
+            /* Magnetic Buttons */
+            document.querySelectorAll("[data-magnetic]").forEach(btn => {
+                const strength = btn.id === "backToTop" ? 0.35 : 0.24;
+                btn.addEventListener("mousemove", e => {
+                    const rect = btn.getBoundingClientRect();
+                    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+                    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+                    btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+                });
+                btn.addEventListener("mouseleave", () => {
+                    btn.style.transform = "";
+                });
+            });
+        }
+
+        /* =========================================================
+           8. CUSTOM MAGNETIC STUDIO CURSOR
+           ========================================================= */
+        const cursorDot = document.getElementById("cursorDot");
+        const cursorRing = document.getElementById("cursorRing");
+        const cursorLabel = document.getElementById("cursorLabel");
+
+        if (finePointer && !reducedMotion && cursorDot && cursorRing) {
+            let mouseX = -100, mouseY = -100;
+            let ringX = -100, ringY = -100;
+            let visible = false;
+
+            window.addEventListener("mousemove", e => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                if (!visible) {
+                    visible = true;
+                    ringX = mouseX;
+                    ringY = mouseY;
+                    cursorDot.style.opacity = "1";
+                    cursorRing.style.opacity = "1";
+                }
+                cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+
+                const target = e.target;
+                const onDark = !!target.closest('[data-cursor-surface="dark"]');
+                cursorRing.classList.toggle("on-dark", onDark);
+
+                const labeled = target.closest("[data-cursor]");
+                const interactive = target.closest("a, button, input, .donut-legend-row, .donut-arc");
+
+                if (labeled) {
+                    cursorLabel.textContent = labeled.dataset.cursor;
+                    cursorRing.classList.add("has-label");
+                    cursorRing.classList.toggle("label-gold", onDark);
+                    cursorRing.classList.remove("is-hover");
+                    cursorDot.classList.add("is-hidden");
+                } else {
+                    cursorRing.classList.remove("has-label", "label-gold");
+                    cursorDot.classList.remove("is-hidden");
+                    cursorRing.classList.toggle("is-hover", !!interactive);
+                }
+            }, { passive: true });
+
+            document.addEventListener("mouseleave", () => {
+                visible = false;
+                cursorDot.style.opacity = "0";
+                cursorRing.style.opacity = "0";
+            });
+
+            function animateCursorRing() {
+                ringX += (mouseX - ringX) * 0.16;
+                ringY += (mouseY - ringY) * 0.16;
+                cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+                requestAnimationFrame(animateCursorRing);
+            }
+            requestAnimationFrame(animateCursorRing);
+        }
+
+        /* =========================================================
+           9. FLOATING PROJECT HOVER PREVIEW (Awwwards Reveal)
+           ========================================================= */
+        const hoverPreview = document.getElementById("projectHoverPreview");
+        const previewsGrid = document.getElementById("previewsGrid");
+        const previewSlides = hoverPreview ? Array.from(hoverPreview.querySelectorAll(".preview-slide")) : [];
+        const previewChromeUrl = document.getElementById("previewChromeUrl");
+        const previewChromeCount = document.getElementById("previewChromeCount");
+        const previewCaptionTitle = document.getElementById("previewCaptionTitle");
+        const previewCaptionTag = document.getElementById("previewCaptionTag");
+        const previewCards = document.querySelectorAll(".preview-card[data-preview-index]");
+
+        if (finePointer && !reducedMotion && hoverPreview && previewCards.length > 0) {
+            let previewVisible = false;
+            let activeSlideIdx = -1;
+            let targetX = -999, targetY = -999;
+            let currX = -999, currY = -999;
+            let currScale = 0.84;
+            let currRot = 0;
+
+            const PREVIEW_OFFSET_X = 28;
+            const PREVIEW_OFFSET_Y = 24;
+
+            function getClampedPos(mx, my) {
+                const w = hoverPreview.offsetWidth || 348;
+                const h = hoverPreview.offsetHeight || 286;
+                const pad = 16;
+
+                let x = mx + PREVIEW_OFFSET_X;
+                let y = my - h * 0.55;
+
+                // Flip left if near right edge
+                if (x + w + pad > window.innerWidth) {
+                    x = mx - w - PREVIEW_OFFSET_X;
+                }
+                // Clamp horizontally
+                x = Math.max(pad, Math.min(x, window.innerWidth - w - pad));
+                // Clamp vertically
+                y = Math.max(pad, Math.min(y, window.innerHeight - h - pad));
+
+                return { x, y };
+            }
+
+            function setActiveSlide(idx, card) {
+                if (idx === activeSlideIdx) return;
+
+                previewSlides.forEach((slide, i) => {
+                    slide.classList.remove("is-prev");
+                    if (i === activeSlideIdx) slide.classList.add("is-prev");
+                    slide.classList.toggle("is-active", i === idx);
+                });
+                activeSlideIdx = idx;
+
+                if (previewChromeUrl) previewChromeUrl.textContent = card.dataset.previewUrl || "";
+                if (previewChromeCount) {
+                    const num = String(idx + 1).padStart(2, "0");
+                    const total = String(previewSlides.length).padStart(2, "0");
+                    previewChromeCount.textContent = `${num}/${total}`;
+                }
+                if (previewCaptionTitle) previewCaptionTitle.textContent = card.dataset.previewTitle || "";
+                if (previewCaptionTag) previewCaptionTag.textContent = card.dataset.previewTag || "";
+            }
+
+            function hideHoverPreview() {
+                previewVisible = false;
+                hoverPreview.classList.remove("is-visible");
+                if (previewsGrid) previewsGrid.classList.remove("is-hovering");
+                previewCards.forEach(c => c.classList.remove("is-hovered"));
+            }
+
+            previewCards.forEach(card => {
+                card.addEventListener("mouseenter", e => {
+                    const idx = Number(card.dataset.previewIndex);
+                    const { x, y } = getClampedPos(e.clientX, e.clientY);
+                    targetX = x;
+                    targetY = y;
+
+                    // Snap initial coordinates so the card pops near the hovered link instead of flying in from offscreen
+                    if (!previewVisible) {
+                        currX = x;
+                        currY = y + 12;
+                        currScale = 0.88;
+                    }
+
+                    previewVisible = true;
+                    setActiveSlide(idx, card);
+                    hoverPreview.classList.add("is-visible");
+                    if (previewsGrid) previewsGrid.classList.add("is-hovering");
+                    previewCards.forEach(c => c.classList.toggle("is-hovered", c === card));
+                });
+
+                card.addEventListener("mousemove", e => {
+                    const { x, y } = getClampedPos(e.clientX, e.clientY);
+                    targetX = x;
+                    targetY = y;
+                });
+
+                card.addEventListener("mouseleave", () => {
+                    card.classList.remove("is-hovered");
+                });
+            });
+
+            if (previewsGrid) {
+                previewsGrid.addEventListener("mouseleave", hideHoverPreview);
+            }
+            window.addEventListener("scroll", () => {
+                if (previewVisible) hideHoverPreview();
+            }, { passive: true });
+            document.addEventListener("mouseleave", hideHoverPreview);
+
+            function animateHoverPreview() {
+                const dx = targetX - currX;
+                const dy = targetY - currY;
+                currX += dx * 0.14;
+                currY += dy * 0.14;
+
+                const targetScale = previewVisible ? 1 : 0.84;
+                currScale += (targetScale - currScale) * 0.16;
+
+                // Subtle velocity-driven bank tilt
+                const targetRot = previewVisible ? Math.max(-5.5, Math.min(5.5, dx * 0.06)) : 0;
+                currRot += (targetRot - currRot) * 0.14;
+
+                hoverPreview.style.transform = `translate3d(${currX}px, ${currY}px, 0) scale(${currScale}) rotate(${currRot}deg)`;
+                requestAnimationFrame(animateHoverPreview);
+            }
+            requestAnimationFrame(animateHoverPreview);
+        }
+    </script>
+</body>
+
+</html>
